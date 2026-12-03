@@ -6,7 +6,7 @@ import sys
 import home
 
 OWNER = sys.argv[1] if len(sys.argv) > 1 else "OWNER"
-DESKTOP_VERSION = "1.1.5"  # change here to switch the Windows download names
+DESKTOP_VERSION = "1.1.6"  # change here to switch the Windows download names
 ANDROID_VERSION = "1.1.3"  # change here to switch the Android download name
 WIN32_VERSION = "1.1.5"  # win32 installer lags behind win64 until its build is uploaded
 VERSION = DESKTOP_VERSION
