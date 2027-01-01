@@ -3,16 +3,16 @@ import io
 import os
 import sys
 
-import home
+import home12
 
 OWNER = sys.argv[1] if len(sys.argv) > 1 else "OWNER"
 DESKTOP_VERSION = "1.1.9"  # change here to switch the Windows download names
 ANDROID_VERSION = "1.1.3"  # change here to switch the Android download name
 WIN32_VERSION = "1.1.5"  # win32 installer lags behind win64 until its build is uploaded
 VERSION = DESKTOP_VERSION
-BETA_VERSION = ""  # desktop test build, shown below the stable downloads; "" hides it
+BETA_VERSION = "1.2.0-beta1"  # desktop test build, shown below the stable downloads; "" hides it
 BETA_URL = f"https://github.com/charaflokman/tajer-site/releases/download/v{BETA_VERSION}/"
-BETA_FILES = {"win64": (f"Tajer-{BETA_VERSION}-win64.exe", "111 MB"), "win32": (f"Tajer-{BETA_VERSION}-win32.exe", "108 MB")}
+BETA_FILES = {"win64": (f"Tajer-{BETA_VERSION}-win64.exe", "222 MB"), "win32": (f"Tajer-{BETA_VERSION}-win32.exe", "108 MB")}
 BETA_TXT = {
     "ar": ("نسخة تجريبية للحاسوب %s (للتجربة فقط، ليست للاستعمال النهائي)", "ثبّتها على حاسوب للتجربة بعد نسخ بياناتك احتياطيا.", "ويندوز 64 بت", "ويندوز 32 بت"),
     "fr": ("Version test bureau %s (pour essai seulement)", "Installez-la pour essai après une sauvegarde de vos données.", "Windows 64 bits", "Windows 32 bits"),
@@ -291,9 +291,15 @@ here = os.path.dirname(os.path.abspath(__file__))
 for k, sub in (("ar", ""), ("fr", "fr"), ("en", "en")):
     d = os.path.join(here, sub)
     os.makedirs(d, exist_ok=True)
-    ctx = dict(version=VERSION, files=FILES, sums=SUMS, release_url=RELEASE_URL, release_url_for=release_url, cp=CP[k], links=LINKS[k], vid_link=VID_LINK[k],
-               videos=VIDEOS, beta_version=BETA_VERSION, beta_url=BETA_URL, beta_files=BETA_FILES, beta_txt=BETA_TXT)
-    io.open(os.path.join(d, "index.html"), "w", encoding="utf-8", newline="\n").write(home.render(k, T[k], BL[k], ctx))
+    root = "" if k == "ar" else "../"
+    urls = {x: (release_url(f) if f.endswith(".exe") else root + "downloads/") + f for x, (f, _) in FILES.items()}
+    urls["beta"] = BETA_URL + BETA_FILES["win64"][0]
+    sizes = {x: s for x, (_, s) in FILES.items()}
+    sizes["beta"] = BETA_FILES["win64"][1]
+    ctx = dict(root=root, version=VERSION, win32=WIN32_VERSION, android=ANDROID_VERSION, beta=BETA_VERSION, urls=urls, sizes=sizes,
+               beta_file=BETA_FILES["win64"][0], beta_sha=SUMS[BETA_FILES["win64"][0]],
+               notes_url=f"https://github.com/charaflokman/tajer-site/releases/tag/v{BETA_VERSION}")
+    io.open(os.path.join(d, "index.html"), "w", encoding="utf-8", newline="\n").write(home12.render(k, ctx))
 for k, sub in (("ar", "blocked"), ("fr", "fr/blocked"), ("en", "en/blocked")):
     d = os.path.join(here, sub)
     os.makedirs(d, exist_ok=True)
